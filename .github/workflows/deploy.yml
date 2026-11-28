@@ -67,6 +67,7 @@ jobs:
           cp web/artist-feed.js build/web/artist-feed.js 2>/dev/null || true
           cp web/site-header.js web/site-header.css build/web/
           cp web/gearsh-theme.css build/web/gearsh-theme.css
+          cp web/gearsh-ux.css build/web/gearsh-ux.css
           cp web/gearsh-ui.js build/web/gearsh-ui.js 2>/dev/null || true
           cp web/gearsh-auth.js build/web/gearsh-auth.js 2>/dev/null || true
           cp web/marketplace-data.js build/web/marketplace-data.js 2>/dev/null || true
@@ -165,7 +166,7 @@ jobs:
         run: |
           VERSION=$(git rev-parse --short HEAD)
           echo "Asset version: $VERSION"
-          ASSETS="profile-focus profile-view site-header profile-theme join-revamp artists-revamp password-visibility gig-guide gig-guide-data day-genre-schedule sa-showcase-data artist-feed service-directory-filter gearsh-auth marketplace-data marketplace-feed gearsh-ui search-page artists-page glog-data glog-page glog-post activity-feed activity-create gearsh-brand discovery glog master-profile"
+          ASSETS="profile-focus profile-view site-header profile-theme gearsh-ux join-revamp artists-revamp password-visibility gig-guide gig-guide-data day-genre-schedule sa-showcase-data artist-feed service-directory-filter gearsh-auth marketplace-data marketplace-feed gearsh-ui search-page artists-page glog-data glog-page glog-post activity-feed activity-create gearsh-brand discovery glog master-profile"
           for html in build/web/*.html; do
             [ -f "$html" ] || continue
             for asset in $ASSETS; do
