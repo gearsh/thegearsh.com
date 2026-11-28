@@ -48,10 +48,11 @@ try {
   const heading = await page.locator('.hero h1').boundingBox();
   if (!hero || !heading || heading.width <= 0 || heading.height <= 0) failures.push('Hero heading is not visibly laid out');
 
-  const menuButton = page.locator('#menuBtn');
-  const menu = page.locator('#mobileMenu');
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await menuButton.scrollIntoViewIfNeeded();
+  // site-header.js replaces and hides the legacy #menuBtn/#mobileMenu pair.
+  // Exercise the actual shared mobile navigation injected into .gh-header.
+  const menuButton = page.locator('.gh-header button[aria-label="Open navigation"]');
+  const menu = page.locator('#gh-nav');
+  await menuButton.waitFor({ state: 'visible' });
   const menuButtonState = await menuButton.evaluate(el => ({
     display: getComputedStyle(el).display,
     visibility: getComputedStyle(el).visibility,
@@ -60,17 +61,17 @@ try {
   }));
   console.log('MOBILE_MENU_BUTTON', JSON.stringify(menuButtonState));
   await menuButton.click();
-  if (await menuButton.getAttribute('aria-expanded') !== 'true') failures.push('Mobile menu did not open');
-  if (!(await menu.isVisible())) failures.push('Mobile navigation drawer is not visible');
+  if (await menuButton.getAttribute('aria-expanded') !== 'true') failures.push('Mobile navigation did not open');
+  if (!(await menu.isVisible())) failures.push('Mobile navigation panel is not visible');
   await menuButton.click();
-  if (await menuButton.getAttribute('aria-expanded') !== 'false') failures.push('Mobile menu did not close');
+  if (await menuButton.getAttribute('aria-expanded') !== 'false') failures.push('Mobile navigation did not close');
 
   const search = page.locator('#hero-search-input');
   await search.scrollIntoViewIfNeeded();
   await search.focus();
   await search.fill('DJ');
   await page.getByRole('button', { name: 'Find talent' }).click();
-  await page.waitForURL(/\/search\.html\?q=DJ/);
+  await page.waitForURL(/\\/search\\.html\\?q=DJ/);
   if (!new URL(page.url()).searchParams.get('q')?.includes('DJ')) failures.push('Search query was not preserved');
 
   await page.goto(baseURL, { waitUntil: 'networkidle' });
@@ -80,7 +81,7 @@ try {
   if (imageFailures.length) failures.push(`Images failed to load: ${imageFailures.join(', ')}`);
 
   await page.locator('.hero-search-chips a[href="/search.html?q=DJ"]').click();
-  await page.waitForURL(/\/search\.html\?q=DJ/);
+  await page.waitForURL(/\\/search\\.html\\?q=DJ/);
 
   const finalLayout = await page.evaluate(() => ({
     viewportWidth: innerWidth,
@@ -96,7 +97,7 @@ try {
     console.error('MOBILE_DEVICE_TEST_FAILED', JSON.stringify(failures));
     process.exitCode = 1;
   } else {
-    console.log('PASS: iPhone 13 mobile emulation (390x844, DPR 3, touch) passed homepage, menu, search, category-link and image checks.');
+    console.log('PASS: iPhone 13 mobile emulation (390x844, DPR 3, touch) passed homepage, shared navigation, search, category-link and image checks.');
   }
 } finally {
   await context.close();
