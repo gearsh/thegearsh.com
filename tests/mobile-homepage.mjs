@@ -75,10 +75,25 @@ try {
   if (new URL(page.url()).searchParams.get('q') !== 'DJ') failures.push('Search query was not preserved');
 
   await page.goto(baseURL, { waitUntil: 'networkidle' });
-  const imageFailures = await page.locator('img').evaluateAll(images =>
-    images.filter(img => !img.complete || img.naturalWidth === 0).map(img => img.currentSrc || img.src)
+
+  // Trigger loading=lazy assets by bringing each image into view before decoding it.
+  const imageFailures = [];
+  const images = await page.locator('img').all();
+  for (const image of images) {
+    await image.scrollIntoViewIfNeeded();
+    try {
+      await image.evaluate(img => img.decode());
+    } catch {
+      imageFailures.push(await image.getAttribute('src'));
+    }
+  }
+  const imageState = await page.locator('img').evaluateAll(images =>
+    images.map(img => ({ src: img.currentSrc || img.src, complete: img.complete, naturalWidth: img.naturalWidth }))
   );
-  if (imageFailures.length) failures.push(`Images failed to load: ${imageFailures.join(', ')}`);
+  for (const img of imageState) {
+    if (!img.complete || img.naturalWidth === 0) imageFailures.push(img.src);
+  }
+  if (imageFailures.length) failures.push(`Images failed to load: ${[...new Set(imageFailures)].join(', ')}`);
 
   await page.locator('.hero-search-chips a[href="/search.html?q=DJ"]').click();
   await page.waitForURL(url => /\/search(?:\.html)?$/.test(url.pathname) && url.searchParams.get('q') === 'DJ');
@@ -92,7 +107,7 @@ try {
     failures.push(`Horizontal overflow after navigation: ${JSON.stringify(finalLayout)}`);
   }
 
-  console.log('MOBILE_LAYOUT', JSON.stringify({ hero, heading, overflow, finalLayout, imageCount: await page.locator('img').count() }));
+  console.log('MOBILE_LAYOUT', JSON.stringify({ hero, heading, overflow, finalLayout, imageState }));
   if (failures.length) {
     console.error('MOBILE_DEVICE_TEST_FAILED', JSON.stringify(failures));
     process.exitCode = 1;
