@@ -190,7 +190,8 @@ jobs:
           grep -q "gearsh-app.html" build/web/_redirects
           grep -q "Go Beyond" build/web/index.html
           grep -q "Your Talent." build/web/index.html
-          grep -q "What do you need?" build/web/index.html
+          grep -q "What are you looking for?" build/web/index.html
+          grep -q "Find the right creative" build/web/index.html
           echo "Deployment bundle OK"
 
       - name: Validate Pages Functions bundle
