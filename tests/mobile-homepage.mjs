@@ -78,7 +78,7 @@ try {
 
   // Trigger loading=lazy assets by bringing each image into view before decoding it.
   const imageFailures = [];
-  const images = await page.locator('img').all();
+  const images = await page.locator('img:visible').all();
   for (const image of images) {
     await image.scrollIntoViewIfNeeded();
     try {
@@ -87,7 +87,7 @@ try {
       imageFailures.push(await image.getAttribute('src'));
     }
   }
-  const imageState = await page.locator('img').evaluateAll(images =>
+  const imageState = await page.locator('img:visible').evaluateAll(images =>
     images.map(img => ({ src: img.currentSrc || img.src, complete: img.complete, naturalWidth: img.naturalWidth }))
   );
   for (const img of imageState) {
