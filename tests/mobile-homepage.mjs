@@ -28,7 +28,8 @@ try {
   }));
   console.log('DEVICE_CONTEXT', JSON.stringify(deviceInfo));
 
-  if (deviceInfo.viewport.width !== 390 || deviceInfo.viewport.height !== 844) failures.push('Unexpected iPhone viewport');
+  if (deviceInfo.viewport.width !== 390 || deviceInfo.screen.height !== 844) failures.push('Unexpected iPhone viewport or screen dimensions');
+  if (deviceInfo.viewport.height < 600) failures.push('Mobile browser viewport height is unexpectedly short');
   if (deviceInfo.devicePixelRatio !== 3) failures.push('Unexpected device pixel ratio');
   if (deviceInfo.maxTouchPoints < 1) failures.push('Touch input is not enabled');
   if (!/iPhone|iPod/.test(deviceInfo.userAgent)) failures.push('iPhone user agent was not applied');
@@ -43,13 +44,21 @@ try {
   }
 
   await page.getByRole('heading', { name: /Find the right creative for your next idea/i }).waitFor();
-  await page.locator('#hero-search-input').scrollIntoViewIfNeeded();
   const hero = await page.locator('.hero').boundingBox();
   const heading = await page.locator('.hero h1').boundingBox();
   if (!hero || !heading || heading.width <= 0 || heading.height <= 0) failures.push('Hero heading is not visibly laid out');
 
   const menuButton = page.locator('#menuBtn');
   const menu = page.locator('#mobileMenu');
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await menuButton.scrollIntoViewIfNeeded();
+  const menuButtonState = await menuButton.evaluate(el => ({
+    display: getComputedStyle(el).display,
+    visibility: getComputedStyle(el).visibility,
+    opacity: getComputedStyle(el).opacity,
+    rect: el.getBoundingClientRect().toJSON(),
+  }));
+  console.log('MOBILE_MENU_BUTTON', JSON.stringify(menuButtonState));
   await menuButton.click();
   if (await menuButton.getAttribute('aria-expanded') !== 'true') failures.push('Mobile menu did not open');
   if (!(await menu.isVisible())) failures.push('Mobile navigation drawer is not visible');
@@ -57,6 +66,7 @@ try {
   if (await menuButton.getAttribute('aria-expanded') !== 'false') failures.push('Mobile menu did not close');
 
   const search = page.locator('#hero-search-input');
+  await search.scrollIntoViewIfNeeded();
   await search.focus();
   await search.fill('DJ');
   await page.getByRole('button', { name: 'Find talent' }).click();
