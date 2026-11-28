@@ -64,13 +64,13 @@ try {
   if (!new URL(page.url()).searchParams.get('q')?.includes('DJ')) failures.push('Search query was not preserved');
 
   await page.goto(baseURL, { waitUntil: 'networkidle' });
-  await page.locator('.hero-search-chips a[href="/search.html?q=DJ"]').click();
-  await page.waitForURL(/\/search\.html\?q=DJ/);
-
   const imageFailures = await page.locator('img').evaluateAll(images =>
     images.filter(img => !img.complete || img.naturalWidth === 0).map(img => img.currentSrc || img.src)
   );
   if (imageFailures.length) failures.push(`Images failed to load: ${imageFailures.join(', ')}`);
+
+  await page.locator('.hero-search-chips a[href="/search.html?q=DJ"]').click();
+  await page.waitForURL(/\/search\.html\?q=DJ/);
 
   const finalLayout = await page.evaluate(() => ({
     viewportWidth: innerWidth,
