@@ -71,8 +71,8 @@ try {
   await search.focus();
   await search.fill('DJ');
   await page.getByRole('button', { name: 'Find talent' }).click();
-  await page.waitForURL(/\/search\.html\?q=DJ/);
-  if (!new URL(page.url()).searchParams.get('q')?.includes('DJ')) failures.push('Search query was not preserved');
+  await page.waitForURL(url => /\/search(?:\.html)?$/.test(url.pathname) && url.searchParams.get('q') === 'DJ');
+  if (new URL(page.url()).searchParams.get('q') !== 'DJ') failures.push('Search query was not preserved');
 
   await page.goto(baseURL, { waitUntil: 'networkidle' });
   const imageFailures = await page.locator('img').evaluateAll(images =>
@@ -81,7 +81,7 @@ try {
   if (imageFailures.length) failures.push(`Images failed to load: ${imageFailures.join(', ')}`);
 
   await page.locator('.hero-search-chips a[href="/search.html?q=DJ"]').click();
-  await page.waitForURL(/\/search\.html\?q=DJ/);
+  await page.waitForURL(url => /\/search(?:\.html)?$/.test(url.pathname) && url.searchParams.get('q') === 'DJ');
 
   const finalLayout = await page.evaluate(() => ({
     viewportWidth: innerWidth,
