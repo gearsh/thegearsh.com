@@ -7,7 +7,7 @@ on:
 
 jobs:
   preview:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
@@ -63,3 +63,13 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           wranglerVersion: "4.160.0"
           command: pages deploy preview-site --project-name=thegearsh-com --branch=pr-${{ github.event.pull_request.number }}
+
+      - name: Install Playwright mobile browser
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+
+      - name: Test homepage in iPhone 13 mobile context
+        env:
+          GEARSH_PREVIEW_URL: https://pr-${{ github.event.pull_request.number }}.thegearsh-com.pages.dev
+        run: node tests/mobile-homepage.mjs
