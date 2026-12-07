@@ -101,6 +101,7 @@ jobs:
           cp web/book-gig.html build/web/book-gig.html
           cp web/creative-profile.html build/web/creative-profile.html
           cp web/profile.html build/web/profile.html
+          cp web/internal-artist-preview.html build/web/internal-artist-preview.html
           cp web/profile-view.css web/profile-view.js build/web/
           cp web/profile-focus.css build/web/profile-focus.css
           cp web/profile-theme.css build/web/profile-theme.css
@@ -184,6 +185,7 @@ jobs:
           test -f build/web/index.html
           test -f build/web/service-directory-filter.js
           test -f build/web/profile.html
+          test -f build/web/internal-artist-preview.html
           test -f build/web/profile-theme.css
           test ! -f build/web/app/index.html
           grep -q "flutter_bootstrap" build/web/gearsh-app.html
