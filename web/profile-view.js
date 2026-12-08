@@ -129,8 +129,8 @@
       [artistLink,trackLink].forEach(function(a){a.target='_blank';a.rel='noopener noreferrer';});
       attribution.append(artistLink,document.createTextNode(' · '),trackLink); featured.appendChild(attribution);
       play.onclick=function(){
-        var frame=el('iframe'); frame.title='aopotseselo. — Hvdini Mxgic on SoundCloud'; frame.width='100%'; frame.height='300'; frame.style.border='0'; frame.style.display='block'; frame.loading='lazy'; frame.referrerPolicy='no-referrer'; frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-popups'); frame.setAttribute('allow','encrypted-media');
-        frame.src='https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/soundcloud%253Atracks%253A2382729264&color=%23ff5500&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=true&visual=true';
+        var frame=el('iframe'); frame.title='aopotseselo. — Hvdini Mxgic on SoundCloud'; frame.width='100%'; frame.height='166'; frame.style.border='0'; frame.style.display='block'; frame.setAttribute('scrolling','no'); frame.loading='lazy'; frame.referrerPolicy='no-referrer'; frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-popups'); frame.setAttribute('allow','autoplay; encrypted-media');
+        frame.src='https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/soundcloud%253Atracks%253A2382729264&color=%2300bfff&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=true';
         play.replaceWith(frame);
       };
       section.appendChild(featured);
