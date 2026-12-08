@@ -21,6 +21,9 @@ jobs:
       - name: Test homepage category routing
         run: node --test tests/service-directory-filter.test.mjs
 
+      - name: Test TradeSafe endpoints
+        run: node --test tests/tradesafe-endpoints.test.mjs
+
       - name: Build preview site
         run: |
           rm -rf preview-site
@@ -40,6 +43,10 @@ jobs:
           # Do not bundle the production Wrangler configuration into PR previews.
           rm -f preview-site/wrangler.toml preview-site/wrangler.json preview-site/wrangler.jsonc
           test ! -e preview-site/wrangler.toml
+          test -f preview-site/functions/tradesafe/verify.js
+          test -f preview-site/functions/tradesafe/callback.js
+          test -f preview-site/functions/payment/success.js
+          test -f preview-site/functions/payment/error.js
           echo "Preview bundle ready"
 
       - name: Bind preview database
@@ -62,7 +69,13 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           wranglerVersion: "4.160.0"
-          command: pages deploy preview-site --project-name=thegearsh-com --branch=pr-${{ github.event.pull_request.number }}
+          workingDirectory: preview-site
+          command: pages deploy . --project-name=thegearsh-com --branch=pr-${{ github.event.pull_request.number }}
+
+      - name: Verify deployed TradeSafe HTTP routes
+        env:
+          GEARSH_PREVIEW_URL: https://pr-${{ github.event.pull_request.number }}.thegearsh-com.pages.dev
+        run: node tests/tradesafe-http.mjs
 
       - name: Install Playwright mobile browser
         run: |

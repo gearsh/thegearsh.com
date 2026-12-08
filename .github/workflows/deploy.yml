@@ -152,6 +152,9 @@ jobs:
           cp web/sitemap.xml build/web/sitemap.xml 2>/dev/null || true
           # Cloudflare Pages Functions + D1 config
           mkdir -p build/web/functions/api build/web/functions/book build/web/functions/act
+          mkdir -p build/web/functions/payment build/web/functions/tradesafe
+          cp web/functions/payment/*.js build/web/functions/payment/
+          cp web/functions/tradesafe/*.js build/web/functions/tradesafe/
           cp functions/_og-utils.js build/web/functions/_og-utils.js
           cp -r functions/api/* build/web/functions/api/
           cp -r functions/book/* build/web/functions/book/ 2>/dev/null || true
