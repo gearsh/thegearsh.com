@@ -21,6 +21,9 @@ jobs:
       - name: Test homepage category routing
         run: node --test tests/service-directory-filter.test.mjs
 
+      - name: Test TradeSafe endpoints
+        run: node --experimental-default-type=module --test tests/tradesafe-endpoints.test.mjs
+
       - name: Build preview site
         run: |
           rm -rf preview-site
