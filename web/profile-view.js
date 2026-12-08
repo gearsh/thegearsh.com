@@ -117,6 +117,25 @@
     var section = el('section', 'section'); section.id = 'music';
     section.appendChild(el('h2', '', 'Music'));
     section.appendChild(el('p', 'section-copy', 'Listen to music from this creative on SoundCloud. Loading the player connects your browser to SoundCloud, which may collect data.'));
+    // Featured release belongs only to the registered pilot artist and is hidden on opt-out.
+    if (d.username === 'hvdini_mxgic' && !d.is_demo && source.pathname.replace(/\/$/,'') === '/hvdini-mxgic') {
+      var featured = el('div','section-copy'); featured.style.maxWidth='100%'; featured.style.marginBottom='24px';
+      featured.appendChild(el('h3','','Featured track'));
+      featured.appendChild(el('p','','aopotseselo. — Hvdini Mxgic'));
+      var play = el('button','btn btn-secondary','Load featured track'); play.type='button'; featured.appendChild(play);
+      var attribution = el('p','section-copy');
+      var artistLink = el('a','','Hvdini Mxgic'); artistLink.href='https://soundcloud.com/hvdini-mxgic';
+      var trackLink = el('a','','aopotseselo.'); trackLink.href='https://soundcloud.com/hvdini-mxgic/aopotse-selo';
+      [artistLink,trackLink].forEach(function(a){a.target='_blank';a.rel='noopener noreferrer';});
+      attribution.append(artistLink,document.createTextNode(' · '),trackLink); featured.appendChild(attribution);
+      play.onclick=function(){
+        var frame=el('iframe'); frame.title='aopotseselo. — Hvdini Mxgic on SoundCloud'; frame.width='100%'; frame.height='300'; frame.style.border='0'; frame.style.display='block'; frame.loading='lazy'; frame.referrerPolicy='no-referrer'; frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-popups'); frame.setAttribute('allow','encrypted-media');
+        frame.src='https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/soundcloud%253Atracks%253A2382729264&color=%23ff5500&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=true&visual=true';
+        play.replaceWith(frame);
+      };
+      section.appendChild(featured);
+      section.appendChild(el('h3','','Full catalogue'));
+    }
     var load = el('button', 'btn btn-secondary', 'Load SoundCloud player'); load.type = 'button'; section.appendChild(load);
     var external = el('a', 'btn btn-secondary', 'Open on SoundCloud'); external.href = source.href; external.target = '_blank'; external.rel = 'noopener noreferrer'; section.appendChild(external);
     var status = el('p', 'section-copy'); status.setAttribute('role','status'); section.appendChild(status);
