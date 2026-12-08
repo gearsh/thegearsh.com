@@ -78,8 +78,34 @@
   function renderMusic(d) {
     var old = document.getElementById('music'); if (old) old.remove();
     var oldLink = document.getElementById('profile-music-link'); if (oldLink) oldLink.remove();
-    var raw = d.social_links && d.social_links.soundcloud;
-    if (!raw && d.username === 'hvdini_mxgic' && !d.is_demo) raw = 'https://soundcloud.com/hvdini-mxgic';
+    var config = d.social_links && d.social_links.music_portfolio;
+    var raw = config ? (config.enabled && config.provider === 'soundcloud' ? config.source_url : null) : d.social_links && d.social_links.soundcloud;
+    if (!config && !raw && d.username === 'hvdini_mxgic' && !d.is_demo) raw = 'https://soundcloud.com/hvdini-mxgic';
+    var editor = document.getElementById('music-editor'); if (editor) editor.remove();
+    if (token() && d.username && !d.is_demo) {
+      var endpoint = '/api/music-portfolio?artist=' + encodeURIComponent(d.username);
+      fetch(endpoint,{headers:headers()}).then(function(r){if(!r.ok)throw Error();return r.json();}).then(function(j){
+        if (!j.success || activeProfile !== d) return;
+        var panel = el('section','section'); panel.id='music-editor';
+        panel.appendChild(el('h2','','Manage music'));
+        var label = el('label','','SoundCloud URL'); label.htmlFor='music-source';
+        var input = el('input'); input.id='music-source'; input.type='url'; input.value=raw||''; input.style.maxWidth='100%';
+        var field=el('div','field'); field.append(label,input); panel.appendChild(field);
+        var save=el('button','btn btn-secondary','Save music'), remove=el('button','btn btn-secondary','Remove music');
+        save.type=remove.type='button'; panel.append(save,remove);
+        var msg=el('p','section-copy'); msg.setAttribute('role','status'); panel.appendChild(msg);
+        async function update(enabled){
+          save.disabled=remove.disabled=true;
+          try {
+            var res=await fetch(endpoint,{method:'PATCH',headers:headers(),body:JSON.stringify({enabled:enabled,provider:'soundcloud',source_url:input.value})});
+            var result=await res.json(); if(!res.ok||!result.success)throw Error();
+            d.social_links=Object.assign({},d.social_links,{music_portfolio:result.data}); renderMusic(d);
+          } catch(_) {msg.textContent='Could not save music. Check the URL and try again.';save.disabled=remove.disabled=false;}
+        }
+        save.onclick=function(){update(true);};remove.onclick=function(){update(false);};
+        document.getElementById('work').after(panel);
+      }).catch(function(){});
+    }
     var source;
     try {
       source = new URL(raw);
@@ -100,9 +126,9 @@
         var response = await fetch('/api/music-oembed?url=' + encodeURIComponent(source.href));
         if (!response.ok) throw Error('Unavailable');
         var data = await response.json(), player = new URL(data.player);
-        if (player.origin !== 'https://w.soundcloud.com' || player.pathname !== '/player/') throw Error('Invalid player');
+        if (player.origin !== 'https://w.soundcloud.com' || player.pathname !== '/player/' || player.username || player.password) throw Error('Invalid player');
         player.searchParams.set('auto_play','false'); player.searchParams.set('color','#00bfff');
-        var frame = el('iframe'); frame.title = 'SoundCloud music player'; frame.width = '100%'; frame.height = '450'; frame.loading = 'lazy'; frame.style.border = '0'; frame.referrerPolicy = 'no-referrer'; frame.src = player.href; section.appendChild(frame);
+        var frame = el('iframe'); frame.title = 'SoundCloud music player'; frame.width = '100%'; frame.height = '450'; frame.loading = 'lazy'; frame.style.border = '0'; frame.style.display = 'block'; frame.style.marginTop = '16px'; frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-popups'); frame.referrerPolicy = 'no-referrer'; frame.src = player.href; section.appendChild(frame);
         status.textContent = 'If playback is unavailable, open the catalogue on SoundCloud.'; load.hidden = true;
       } catch (_) { status.textContent = 'Player unavailable. Open the catalogue on SoundCloud or try again.'; load.disabled = false; }
     };
