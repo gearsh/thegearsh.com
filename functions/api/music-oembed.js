@@ -17,7 +17,7 @@ export async function onRequestGet({request}) {
   try {
     const endpoint = new URL('https://soundcloud.com/oembed');
     endpoint.searchParams.set('format','json'); endpoint.searchParams.set('url',source); endpoint.searchParams.set('auto_play','false');
-    const response = await fetch(endpoint,{redirect:'error',signal:AbortSignal.timeout(8000)});
+    const response = await fetch(endpoint,{redirect:'error',signal:AbortSignal.timeout(8000),cf:{cacheEverything:true,cacheTtlByStatus:{'200-299':300,'400-599':0}}});
     if (!response.ok) throw Error('Unavailable');
     const data = await response.json();
     return json({player:playerUrl(data.html)},200);
